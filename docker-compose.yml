@@ -1,0 +1,14 @@
+services:
+
+  angular-frontend:
+    build:
+      context: ./angular-frontend
+      dockerfile: Dockerfile
+    command: ["nginx", "-g", "daemon off;"]
+    ports:
+      - "4200:80"
+    networks:
+      - app-network
+
+networks:
+  app-network:

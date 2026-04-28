@@ -1,0 +1,15 @@
+services:
+
+  angular-frontend:
+    build:
+      context: ../angular-frontend
+      dockerfile: ../.devcontainer/angular-frontend/Dockerfile
+    volumes:
+      - ..:/workspace:cached
+    command: sleep infinity
+    ports:
+      - "4200:4200"
+    # depends_on:
+    #   fastapi-backend:
+    #     condition: service_started
+

@@ -1,0 +1,213 @@
+<main class="page">
+  <section class="card">
+    <div class="top-actions">
+      <button
+        type="button"
+        class="fullscreen-trigger"
+        (click)="toggleFullscreen()"
+        [attr.aria-label]="isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'"
+        [attr.title]="isFullscreen() ? 'Exit fullscreen' : 'Enter fullscreen'">
+        {{ isFullscreen() ? '⛶' : '⛶' }}
+      </button>
+
+      <button
+        type="button"
+        class="settings-trigger"
+        (click)="toggleSettings()"
+        aria-label="Open settings"
+        title="Open settings">
+        ⚙
+      </button>
+    </div>
+
+    <div class="breathing-ring" [style.--progress]="progressPercent()" aria-label="Session progress ring">
+      <button
+        type="button"
+        class="breathing-circle"
+        [class.inhale]="currentPhase() === 'inhale'"
+        [class.hold]="currentPhase() === 'holdInhale' || currentPhase() === 'holdExhale'"
+        [class.exhale]="currentPhase() === 'exhale'"
+        [class.active]="isRunning()"
+        [style.animation-duration.s]="activePhaseDuration()"
+        [attr.aria-label]="circleActionLabel()"
+        (click)="toggleSession()"
+        aria-live="polite">
+        <span class="phase">{{ currentPhaseLabel() }}</span>
+        @if (isRunning()) {
+          <span class="countdown">{{ secondsRemaining() }}</span>
+          <span class="countdown-unit">seconds</span>
+        } @else {
+          <span class="countdown-unit action-label">{{ circleActionLabel() }}</span>
+        }
+      </button>
+    </div>
+
+    <div class="preset-dropdown">
+      <div class="preset-carousel" aria-label="Preset" role="group">
+        <button
+          type="button"
+          class="preset-nav"
+          aria-label="Previous preset"
+          [disabled]="isRunning()"
+          (click)="previousPreset()">
+          <span class="preset-nav-icon" aria-hidden="true">‹</span>
+        </button>
+
+        <span class="preset-current" aria-live="polite">{{ selectedPresetLabel() }}</span>
+
+        <button
+          type="button"
+          class="preset-nav"
+          aria-label="Next preset"
+          [disabled]="isRunning()"
+          (click)="nextPreset()">
+          <span class="preset-nav-icon" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- <p class="status" aria-live="polite">{{ statusMessage() }}</p> -->
+
+    <p class="progress-text">{{ repetitionsRemaining() }} / {{ totalRepetitions() }}</p>
+  </section>
+
+  <div class="settings-backdrop" [class.open]="isSettingsOpen()" (click)="closeSettings()"></div>
+
+  <aside class="settings-panel" [class.open]="isSettingsOpen()" [attr.aria-hidden]="!isSettingsOpen()">
+    <div class="settings-header">
+      <h2>Session Settings</h2>
+      <!-- <button type="button" class="close-btn" (click)="closeSettings()">Close</button> -->
+    </div>
+
+    <form [formGroup]="configForm" class="config-grid">
+      <div class="duration-row">
+        <p>Repetitions</p>
+        <div class="duration-fields repetitions-field">
+          <label>
+            Cycles
+            <input
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              formControlName="repetitions"
+              [disabled]="isRunning()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="duration-row">
+        <p>Inhale</p>
+        <div class="duration-fields">
+          <label>
+            Minutes
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              formControlName="inhaleMinutes"
+              [disabled]="isRunning()" />
+          </label>
+          <label>
+            Seconds
+            <input
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              inputmode="numeric"
+              formControlName="inhaleSeconds"
+              [disabled]="isRunning()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="duration-row">
+        <p>Hold (after inhale)</p>
+        <div class="duration-fields">
+          <label>
+            Minutes
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              formControlName="holdInhaleMinutes"
+              [disabled]="isRunning()" />
+          </label>
+          <label>
+            Seconds
+            <input
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              inputmode="numeric"
+              formControlName="holdInhaleSeconds"
+              [disabled]="isRunning()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="duration-row">
+        <p>Exhale</p>
+        <div class="duration-fields">
+          <label>
+            Minutes
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              formControlName="exhaleMinutes"
+              [disabled]="isRunning()" />
+          </label>
+          <label>
+            Seconds
+            <input
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              inputmode="numeric"
+              formControlName="exhaleSeconds"
+              [disabled]="isRunning()" />
+          </label>
+        </div>
+      </div>
+
+      <div class="duration-row">
+        <p>Hold (after exhale)</p>
+        <div class="duration-fields">
+          <label>
+            Minutes
+            <input
+              type="number"
+              min="0"
+              step="1"
+              inputmode="numeric"
+              formControlName="holdExhaleMinutes"
+              [disabled]="isRunning()" />
+          </label>
+          <label>
+            Seconds
+            <input
+              type="number"
+              min="0"
+              max="59"
+              step="1"
+              inputmode="numeric"
+              formControlName="holdExhaleSeconds"
+              [disabled]="isRunning()" />
+          </label>
+        </div>
+      </div>
+
+      <label class="toggle">
+        <input type="checkbox" formControlName="voicePrompts" [disabled]="isRunning()" />
+        Voice prompts ({{ configForm.controls.voicePrompts.value ? 'on' : 'off' }})
+      </label>
+    </form>
+  </aside>
+</main>
